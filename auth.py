@@ -1,49 +1,49 @@
 from datetime import datetime, timedelta
+import os
+
+from dotenv import load_dotenv
 from jose import jwt
 from passlib.context import CryptContext
-from dotenv import load_dotenv
 
+# Load environment variables
+load_dotenv()
 
-load_dotenv
+# Read environment variables
+SECRET_KEY = os.getenv("SECRET_KEY")
+ALGORITHM = os.getenv("ALGORITHM", "HS256")
+ACCESS_TOKEN_EXPIRE_MINUTES = int(
+    os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", 30)
+)
 
-SECRET_KEY = os.getenv("your_secret_key_here")    
-ALGORITHM = os.getenv("HS256")
-ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES",30))
+# Ensure SECRET_KEY exists
+if not SECRET_KEY:
+    raise ValueError(
+        "SECRET_KEY is not set. Please check your .env file."
+    )
 
-# -----------------------------
-# Password Hashing Configuration
-# -----------------------------
+# Password hashing configuration
 pwd_context = CryptContext(
     schemes=["bcrypt"],
     deprecated="auto"
 )
 
 # -----------------------------
-# JWT Configuration
+# Hash Password
 # -----------------------------
-  # Change this in production
-SECRET_KEY = "your_secret_key_here"    
-ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 30
-
-
-# ---------------------------------------------------
-# Function: Hash Password
-# ---------------------------------------------------
 def hash_password(password: str):
     return pwd_context.hash(password)
 
 
-# ---------------------------------------------------
-# Function: Verify Password
-# ---------------------------------------------------
+# -----------------------------
+# Verify Password
+# -----------------------------
 def verify_password(plain_password: str, hashed_password: str):
     return pwd_context.verify(plain_password, hashed_password)
 
 
-# ---------------------------------------------------
-# Function: Create JWT Access Token
-# ---------------------------------------------------
+# -----------------------------
+# Create JWT Access Token
+# -----------------------------
 def create_access_token(data: dict):
     to_encode = data.copy()
 
